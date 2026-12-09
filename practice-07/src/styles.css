@@ -1,0 +1,36 @@
+:root { font-family: system-ui, sans-serif; color: #1e293b; background: #f1f5f9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+section { background: white; padding: 20px; border-radius: 12px; margin: 16px 0; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+section h2 { margin: 0 0 12px; font-size: 18px; }
+label { display: block; margin-top: 12px; font-weight: 600; }
+input, select, button { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #94a3b8; background: white; }
+input { width: min(100%, 420px); }
+button { cursor: pointer; margin: 6px 8px 6px 0; background: #e2e8f0; border-color: #94a3b8; }
+button:hover { background: #cbd5e1; }
+/* Активное значение фильтра: выбранный пункт списка выделяется, остальные приглушаются. */
+select option { color: #94a3b8; font-weight: 400; }
+select option:checked { color: #1e3a8a; font-weight: 700; background: #dbeafe; }
+button[type="submit"] { background: #2563eb; border-color: #2563eb; color: white; }
+button.danger { background: #fee2e2; border-color: #fca5a5; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+ul { list-style: none; padding: 0; }
+li { border-bottom: 1px solid #cbd5e1; padding: 12px 0; overflow-wrap: anywhere; }
+.task__title { font-weight: 600; }
+.task--done .task__title { text-decoration: line-through; color: #64748b; }
+.task__meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; font-size: 14px; }
+.badge { background: #e2e8f0; border-radius: 999px; padding: 2px 10px; }
+.badge--done { background: #dcfce7; color: #166534; }
+.badge--low { background: #eff6ff; color: #1d4ed8; }
+.badge--high { background: #fef3c7; color: #92400e; }
+.empty { padding: 24px; text-align: center; color: #64748b; border: 2px dashed #cbd5e1; border-radius: 12px; }
+.error, [role="alert"] { color: #b91c1c; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Быстрый выбор статуса: активный фильтр выделен цветом и отметкой. */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.filter-chips li { border: 0; padding: 0; }
+button.chip { margin: 0; background: white; border-color: #94a3b8; }
+button.chip--active { background: #2563eb; border-color: #1d4ed8; color: white; font-weight: 700; }
+button.chip[aria-pressed="true"]::after { content: " \2713"; }

@@ -15,3 +15,12 @@
 - [Практическая работа № 4](./practice-04/README.md)
 - [Практическая работа № 5](./practice-05/README.md)
 - [Практическая работа № 6](./practice-06/README.md)
+- [Практическая работа № 7](./practice-07/README.md) — компонентный интерфейс на React
+- [Практическая работа № 8](./practice-08/README.md) — React-приложение и API
+- [Практическая работа № 9](./practice-09/README.md) — собственный HTTP API на Express
+
+## Контрольная работа № 3
+
+- [Отчёт КР3 (DOCX)](./kr3/КР3%20ЭФБО-06-25%20ШишовД.А..docx) — задания по ПР7–ПР9 с листингами и скриншотами
+- Исходный шаблон КР3: `./kr3/КР3 ТИП (3 семестр).docx`
+- Скриншоты работ: `practice-07/screenshots`, `practice-08/screenshots`, `practice-09/screenshots`

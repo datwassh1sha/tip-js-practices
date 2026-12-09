@@ -1,0 +1,81 @@
+{"HT": "practice-09/src/routes.js — маршрут создания задачи"}
+{"T": "Express 5 передаёт отклонённый Promise обработчику ошибок, поэтому обработчик объявлен async."}
+{"T": "  // КР3, задание 4: проверка тела запроса при создании задачи."}
+{"T": "  router.post('/tasks', async (req, res) => {"}
+{"T": "    const body = await readJsonBody(req);"}
+{"T": "    const { value, errors } = validateTaskDraft(body, store.listCategories(), parsePositiveId);"}
+{"T": "    if (Object.keys(errors).length > 0) {"}
+{"T": "      // Ожидаемая ошибка пользователя: 400 с описанием ошибок полей, а не 500."}
+{"T": "      throw new ApiError(400, 'INVALID_TASK', 'Некорректные данные задачи.', { errors });"}
+{"T": "    }"}
+{"T": "    const task = store.createTask(value);"}
+{"T": "    return res.status(201).json({ data: task });"}
+{"T": "  });"}
+{"HT": "practice-09/src/task-validation.js — проверка тела запроса"}
+{"T": "import { ApiError } from './errors.js';"}
+{"T": "// Контракт проверки тела запроса POST /api/tasks (КР3, задание 4)."}
+{"T": "// Ожидаемые ошибки пользователя представлены ApiError и обрабатываются общим errorHandler."}
+{"T": "export const MESSAGE_MAX = 300;"}
+{"T": "// Возвращает { value } с нормализованным черновиком либо { errors } по неверным полям."}
+{"T": "// Повторно использует parsePositiveId из validation.js: категория — положительное безопасное целое."}
+{"T": "export function validateTaskDraft(body, categories, parsePositiveId) {"}
+{"T": "  if (body === null || typeof body !== 'object' || Array.isArray(body)) {"}
+{"T": "    return { errors: { body: 'Тело запроса должно быть JSON-объектом.' } };"}
+{"T": "  }"}
+{"T": "  const errors = {};"}
+{"T": "  if (typeof body.title !== 'string') {"}
+{"T": "    errors.title = 'Поле title обязательно и должно быть строкой.';"}
+{"T": "  } else if (body.title.trim() === '') {"}
+{"T": "    errors.title = 'Поле title не должно быть пустым.';"}
+{"T": "  } else if (body.title.trim().length > MESSAGE_MAX) {"}
+{"T": "    errors.title = `Поле title не должно быть длиннее ${MESSAGE_MAX} символов.`;"}
+{"T": "  }"}
+{"T": "  // Приоритет необязателен: при отсутствии принимается 'medium'."}
+{"T": "  const priority = body.priority ?? 'medium';"}
+{"T": "  if (!['low', 'medium', 'high'].includes(priority)) {"}
+{"T": "    errors.priority = 'Поле priority должно быть low, medium или high.';"}
+{"T": "  }"}
+{"T": "  const categoryId = parsePositiveId(String(body.categoryId ?? ''));"}
+{"T": "  if (categoryId === null) {"}
+{"T": "    errors.categoryId = 'Поле categoryId должно быть положительным целым числом.';"}
+{"T": "  } else if (!categories.some(category => category.id === categoryId)) {"}
+{"T": "    errors.categoryId = `Категория ${categoryId} не найдена.`;"}
+{"T": "  }"}
+{"T": "  if (Object.keys(errors).length > 0) return { errors };"}
+{"T": "  return { value: { title: body.title.trim(), priority, categoryId }, errors };"}
+{"T": "}"}
+{"HT": "practice-09/src/task-validation.js — чтение и разбор JSON"}
+{"T": "// Express 5 передаёт отклонённый Promise обработчику ошибок."}
+{"T": "export async function readJsonBody(req, limit = 10_000) {"}
+{"T": "  let raw = '';"}
+{"T": "  for await (const chunk of req) {"}
+{"T": "    raw += chunk;"}
+{"T": "    if (raw.length > limit) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Тело запроса слишком велико.');"}
+{"T": "  }"}
+{"T": "  if (raw.trim() === '') return {};"}
+{"T": "  try {"}
+{"T": "    return JSON.parse(raw);"}
+{"T": "  } catch {"}
+{"T": "    throw new ApiError(400, 'INVALID_JSON', 'Тело запроса не является корректным JSON.');"}
+{"T": "  }"}
+{"T": "}"}
+{"HT": "practice-09/src/validation.js — общая проверка идентификатора"}
+{"T": "export function parsePositiveId(raw) {"}
+{"T": "  // Одного parseInt недостаточно: он принял бы '4abc' как 4, а '01' как 1."}
+{"T": "  if (typeof raw !== 'string' || !/^[1-9]\\d*$/.test(raw)) return null;"}
+{"T": "  const value = Number(raw);"}
+{"T": "  return Number.isSafeInteger(value) ? value : null;"}
+{"T": "}"}
+{"HT": "practice-09/src/errors.js — единый формат ошибки"}
+{"T": "Обработчик ошибок вызывается последним и отправляет статус и код из ApiError. Ожидаемая ошибка пользователя не становится 500:"}
+{"T": "  // Express декодирует :id до вызова маршрута."}
+{"T": "  const invalidUri = error instanceof URIError;"}
+{"T": "  const known = error instanceof ApiError;"}
+{"T": "  const status = invalidUri ? 400 : known ? error.status : 500;"}
+{"T": "  const payload = {"}
+{"T": "    code: invalidUri ? 'INVALID_ID' : known ? error.code : 'INTERNAL_ERROR',"}
+{"T": "    message: invalidUri ? 'Некорректное кодирование id.' : known ? error.message : 'Внутренняя ошибка API.',"}
+{"T": "  };"}
+{"T": "  if (known && error.details !== undefined) payload.details = error.details;"}
+{"T": "  res.status(status).json({ error: payload });"}
+{"C": "Листинг 4. Валидация POST-запроса и ответ 400 с описанием ошибок полей"}

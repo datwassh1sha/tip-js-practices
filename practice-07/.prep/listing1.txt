@@ -1,0 +1,100 @@
+{"HT": "practice-07/src/components/TaskList.jsx"}
+{"T": "import TaskItem from './TaskItem.jsx';"}
+{"T": "// tasks — уже отфильтрованный массив. Компонент только отображает переданную выборку."}
+{"T": "export default function TaskList({ tasks, categories, onToggle, onEdit, onDelete }) {"}
+{"T": "    <section aria-label=\"Список задач\">"}
+{"T": "      <h2>Список задач</h2>"}
+{"T": "      <p role=\"status\">Найдено задач: {tasks.length}</p>"}
+{"T": "      {/* Условный рендеринг: пустая выборка заменяется заглушкой вместо списка. */}"}
+{"T": "      {tasks.length === 0 ? ("}
+{"B": "**Условный рендеринг и .map (строки 13–26):** пустая выборка заменяется заглушкой, иначе список строится через .map с key={task.id}."}
+{"T": "        <p className=\"empty\">Список задач пуст</p>"}
+{"T": "      ) : ("}
+{"T": "        <ul>"}
+{"T": "          {tasks.map(task => ("}
+{"T": "            <TaskItem"}
+{"T": "              key={task.id}"}
+{"T": "              task={task}"}
+{"T": "              categoryName={categoryName(task.categoryId)}"}
+{"T": "              onToggle={onToggle}"}
+{"T": "              onEdit={onEdit}"}
+{"T": "              onDelete={onDelete}"}
+{"T": "            />"}
+{"T": "          ))}"}
+{"T": "        </ul>"}
+{"HT": "practice-07/src/components/TaskItem.jsx — карточка задачи"}
+{"T": "export default function TaskItem({ task, categoryName, onToggle, onEdit, onDelete }) {"}
+{"T": "  return ("}
+{"T": "    <li className={task.completed ? 'task task--done' : 'task'} data-task-id={task.id}>"}
+{"T": "      <div className=\"task__title\">{task.title}</div>"}
+{"T": "      <p className=\"task__meta\">"}
+{"T": "        <span className={task.completed ? 'badge badge--done' : 'badge'}>{statusLabel(task.completed)}</span>"}
+{"T": "        <span className={`badge badge--${task.priority}`}>Приоритет: {priorityLabel(task.priority)}</span>"}
+{"T": "        <span className=\"badge\">Категория: {categoryName}</span>"}
+{"T": "      </p>"}
+{"T": "      <div className=\"actions\">"}
+{"T": "        <button type=\"button\" onClick={() => onToggle(task.id)}>"}
+{"T": "          {task.completed ? 'Вернуть в работу' : 'Завершить'}"}
+{"T": "        </button>"}
+{"T": "        <button type=\"button\" onClick={() => onEdit(task.id)}>"}
+{"T": "          Редактировать"}
+{"T": "        </button>"}
+{"T": "        <button type=\"button\" className=\"danger\" onClick={() => onDelete(task.id)}>"}
+{"T": "          Удалить"}
+{"T": "        </button>"}
+{"T": "      </div>"}
+{"T": "    </li>"}
+{"T": "  );"}
+{"T": "}"}
+{"HT": "practice-07/src/App.jsx — состояние фильтров и вычисление выборки"}
+{"T": "export default function App() {"}
+{"T": "  const [tasks, setTasks] = useState(() => initialTasks.map(task => ({ ...task })));"}
+{"T": "  const [filters, setFilters] = useState(createInitialFilters);"}
+{"T": "  const [editingId, setEditingId] = useState(null);"}
+{"T": "  const [notice, setNotice] = useState('');"}
+{"T": "  // Производные данные вычисляются при каждом рендере, без отдельных useState/useEffect."}
+{"T": "  const visibleTasks = selectTasks(tasks, filters);"}
+{"T": "  const stats = getTaskStats(tasks);"}
+{"T": "  const editingTask = tasks.find(task => task.id === editingId) ?? null;"}
+{"T": "  const handleToggle = id => {"}
+{"HT": "practice-07/src/components/TaskFilters.jsx — управляемые поля и активный фильтр"}
+{"T": "const EMPTY_FILTERS = Object.freeze({ q: '', completed: '', priority: '', categoryId: '' });"}
+{"T": "const STATUS_CHIPS = Object.freeze(["}
+{"T": "  { value: '', label: 'Все' },"}
+{"T": "  { value: 'false', label: 'В работе' },"}
+{"T": "  { value: 'true', label: 'Завершённые' },"}
+{"T": "]);"}
+{"T": "      <div className=\"actions\">"}
+{"T": "        <button type=\"button\" onClick={() => onChange({ ...EMPTY_FILTERS })}>"}
+{"T": "          Сбросить фильтры"}
+{"T": "        </button>"}
+{"T": "      </div>"}
+{"T": "      <ul className=\"filter-chips\" aria-label=\"Быстрый выбор статуса\">"}
+{"T": "        {STATUS_CHIPS.map(chip => ("}
+{"T": "          <li key={chip.value || 'all'}>"}
+{"T": "            <button"}
+{"T": "              type=\"button\""}
+{"T": "              className={filters.completed === chip.value ? 'chip chip--active' : 'chip'}"}
+{"T": "              aria-pressed={filters.completed === chip.value}"}
+{"T": "              onClick={() => onChange({ ...filters, completed: chip.value })}"}
+{"T": "            >"}
+{"T": "              {chip.label}"}
+{"T": "            </button>"}
+{"T": "Активное состояние подтверждается для экранных дикторов атрибутом aria-pressed, а визуально — классом chip--active."}
+{"T": "Соответствие фильтра выборке обеспечивает чистая функция selectTasks:"}
+{"T": "export function selectTasks(tasks, filters) {"}
+{"T": "  const { q = '', completed = '', priority = '', categoryId = '' } = filters ?? {};"}
+{"T": "  const query = String(q).trim().toLocaleLowerCase('ru-RU');"}
+{"T": "  const categoryValue = categoryId === '' ? null : Number(categoryId);"}
+{"T": "  return tasks.filter(task => {"}
+{"T": "    // Пустая строка отключает условие. Для статуса обязательно явное сравнение:"}
+{"T": "    // Boolean('false') === true."}
+{"T": "    if (completed === 'true' && task.completed !== true) return false;"}
+{"T": "    if (completed === 'false' && task.completed !== false) return false;"}
+{"T": "    if (priority && task.priority !== priority) return false;"}
+{"T": "    if (categoryValue !== null && task.categoryId !== categoryValue) return false;"}
+{"T": "    if (query && !task.title.toLocaleLowerCase('ru-RU').includes(query)) return false;"}
+{"T": "    return true;"}
+{"T": "  });"}
+{"T": "}"}
+{"C": "Листинг 1. Условный вывод списка, итерация .map и клиентская фильтрация"}

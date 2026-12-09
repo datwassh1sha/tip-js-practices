@@ -1,0 +1,87 @@
+{"T": "Сервер собран из отдельных модулей: routes.js связывает HTTP с логикой, validation.js проверяет параметры, task-service.js выбирает записи, app.js подключает middleware."}
+{"HT": "practice-09/src/routes.js — маршрут чтения списка"}
+{"T": "Обработчик извлекает query-параметры из req.originalUrl, проверяет их и формирует ответ с выборкой и описанием применённых фильтров:"}
+{"T": "export function createRouter(store) {"}
+{"T": "  router.get('/tasks', (req, res) => {"}
+{"T": "    // Query-строка не входит в путь маршрута, поэтому разбирается отдельно."}
+{"T": "    const { searchParams } = new URL(req.originalUrl, 'http://localhost');"}
+{"T": "    const filters = parseFilters(searchParams);"}
+{"T": "    const data = store.listTasks(filters);"}
+{"T": "    // meta.total — размер выборки, а не всего хранилища."}
+{"T": "    return res.status(200).json({ data, meta: { total: data.length, filters } });"}
+{"T": "  });"}
+{"HT": "practice-09/src/validation.js — разбор и проверка query-параметров"}
+{"T": "import { ApiError } from './errors.js';"}
+{"T": "// raw: строка; результат: безопасное положительное целое либо null."}
+{"T": "export function parsePositiveId(raw) {"}
+{"T": "  // Одного parseInt недостаточно: он принял бы '4abc' как 4, а '01' как 1."}
+{"T": "const PRIORITIES = new Set(['low', 'medium', 'high']);"}
+{"T": "const Q_MAX = 100;"}
+{"T": "function invalid(message) {"}
+{"T": "  return new ApiError(400, 'INVALID_QUERY', message);"}
+{"T": "}"}
+{"T": "// URLSearchParams -> { completed: boolean|null, priority: string|null,"}
+{"T": "// categoryId: number|null, q: string }. Ошибка: ApiError(400, 'INVALID_QUERY', ...)."}
+{"T": "// Неизвестные и повторяющиеся параметры запрещены. Правила — в методичке."}
+{"T": "export function parseFilters(searchParams) {"}
+{"T": "  // 1. Имена параметров. Превращать параметры в объект до проверки нельзя: теряются дубликаты."}
+{"T": "  const names = [...new Set(searchParams.keys())];"}
+{"T": "  for (const name of names) {"}
+{"T": "    if (!ALLOWED.has(name)) throw invalid(`Неизвестный параметр: ${name}.`);"}
+{"T": "    if (searchParams.getAll(name).length > 1) throw invalid(`Параметр ${name} указан более одного раза.`);"}
+{"T": "  }"}
+{"T": "  const filters = { completed: null, priority: null, categoryId: null, q: '' };"}
+{"T": "  // 2. Значения. Пустая строка отличается от отсутствия параметра."}
+{"T": "  if (searchParams.has('completed')) {"}
+{"T": "    const raw = searchParams.get('completed');"}
+{"T": "    // Boolean('false') === true, поэтому допустимые строки проверяются явно."}
+{"T": "    if (raw !== 'true' && raw !== 'false') throw invalid('Статус должен быть true или false.');"}
+{"T": "    filters.completed = raw === 'true';"}
+{"T": "  }"}
+{"T": "  if (searchParams.has('priority')) {"}
+{"T": "    const raw = searchParams.get('priority');"}
+{"T": "    if (!PRIORITIES.has(raw)) throw invalid('Приоритет должен быть low, medium или high.');"}
+{"T": "    filters.priority = raw;"}
+{"T": "  }"}
+{"T": "  if (searchParams.has('categoryId')) {"}
+{"T": "    const value = parsePositiveId(searchParams.get('categoryId'));"}
+{"T": "    if (value === null) throw invalid('Категория должна быть положительным целым числом.');"}
+{"T": "    filters.categoryId = value;"}
+{"T": "  }"}
+{"T": "  if (searchParams.has('q')) {"}
+{"T": "    const q = searchParams.get('q').trim();"}
+{"T": "    if (q.length > Q_MAX) throw invalid(`Поиск не должен быть длиннее ${Q_MAX} символов.`);"}
+{"T": "    filters.q = q;"}
+{"T": "  }"}
+{"T": "  return filters;"}
+{"T": "}"}
+{"HT": "practice-09/src/task-service.js — фильтрация и поиск"}
+{"T": "Все условия объединяются через И; отсутствие ограничения обозначается null, а не «ложным» значением, поэтому completed=false тоже является условием."}
+{"T": "  const { completed = null, priority = null, categoryId = null, q = '' } = filters ?? {};"}
+{"T": "  const hasRestrictions = completed !== null || priority !== null || categoryId !== null || q !== '';"}
+{"T": "  if (!hasRestrictions) return tasks.slice();"}
+{"T": "  // Для поиска и названий используется одна и та же локаль."}
+{"T": "  const needles = q.toLocaleLowerCase('ru-RU');"}
+{"T": "  return tasks.filter(task => {"}
+{"T": "    // Отсутствие ограничения — именно null; false тоже является условием."}
+{"T": "    if (completed !== null && task.completed !== completed) return false;"}
+{"T": "    if (priority !== null && task.priority !== priority) return false;"}
+{"T": "    if (categoryId !== null && task.categoryId !== categoryId) return false;"}
+{"T": "    if (q !== '' && !task.title.toLocaleLowerCase('ru-RU').includes(needles)) return false;"}
+{"T": "    return true;"}
+{"T": "  });"}
+{"T": "}"}
+{"T": "// Поиск по полю id, не по индексу. Возвращает задачу или null."}
+{"T": "export function findTask(tasks, id) {"}
+{"T": "  return tasks.find(task => task.id === id) ?? null;"}
+{"T": "}"}
+{"T": "Порядок middleware и общий обработчик ошибок в app.js: сначала заголовки и ранний ответ на OPTIONS, затем Router, затем 404 для неизвестного пути и только потом обработчик ошибок."}
+{"T": "Поэтому INVALID_QUERY из validation.js превращается в 400 с JSON-телом, а не в 500."}
+{"T": "  app.use((req, res, next) => {"}
+{"T": "    res.set({"}
+{"T": "      'Access-Control-Allow-Origin': '*',"}
+{"T": "      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS, POST',"}
+{"T": "      'Access-Control-Allow-Headers': 'Accept, Content-Type',"}
+{"T": "      'Cache-Control': 'no-store',"}
+{"T": "      'X-Content-Type-Options': 'nosniff',"}
+{"C": "Листинг 3. Маршрут GET /api/tasks, разбор query-параметров и выборка"}

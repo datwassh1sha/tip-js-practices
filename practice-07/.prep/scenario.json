@@ -1,0 +1,31 @@
+[
+  {
+    "note": "монтирование: первый рендер хука — идёт загрузка, задач ещё нет",
+    "logs": [
+      "[render #1] [useTaskData] loading tasks: 0 · Network: (запросов ещё нет)",
+      "[render #2] [useTaskData] loading tasks: 0 · Network: (запросов ещё нет)",
+      "[render #3] [useTaskData] ready tasks: 1 · Network: /api/categories → 200, 4 ms",
+      "[render #4] [useTaskData] ready tasks: 1 · Network: /api/categories → 200, 4 ms"
+    ]
+  },
+  {
+    "note": "сброс фильтров: новый GET, снова loading → ready",
+    "logs": [
+      "[render #5] [useTaskData] ready tasks: 1 · Network: /api/categories → 200, 37 ms",
+      "[render #6] [useTaskData] ready tasks: 1 · Network: /api/categories → 200, 37 ms",
+      "[render #7] [useTaskData] loading tasks: 1 · Network: /api/categories → 200, 37 ms",
+      "[render #8] [useTaskData] loading tasks: 1 · Network: /api/categories → 200, 37 ms",
+      "[render #9] [useTaskData] ready tasks: 12 · Network: /api/tasks → 200, 15 ms",
+      "[render #10] [useTaskData] ready tasks: 12 · Network: /api/tasks → 200, 15 ms"
+    ]
+  },
+  {
+    "note": "PATCH статуса подтверждён, выполняется повторный GET",
+    "logs": [
+      "[render #11] [useTaskData] ready tasks: 12 · Network: /api/categories → 200, 15 ms",
+      "[render #12] [useTaskData] ready tasks: 12 · Network: /api/categories → 200, 15 ms",
+      "[render #13] [useTaskData] ready tasks: 12 · Network: /api/categories → 200, 15 ms",
+      "[render #14] [useTaskData] ready tasks: 12 · Network: /api/categories → 200, 15 ms"
+    ]
+  }
+]

@@ -1,0 +1,98 @@
+{"HT": "practice-08/src/hooks/useTaskData.js"}
+{"T": "Состояния хука: данные (snapshot), флаг загрузки (status = 'loading' | 'ready' | 'error'),"}
+{"T": "ошибка чтения (error), ошибка изменения (mutationError) и признак выполнения записи (pending)."}
+{"T": "import { useCallback, useEffect, useRef, useState } from 'react';"}
+{"T": "// Основное задание ПР8. Реализовать эффекты и операции по контракту методички."}
+{"T": "// api передаётся зависимостью, поэтому хук проверяется без настоящей сети."}
+{"T": "export function useTaskData({ api, filters }) {"}
+{"T": "  const [snapshot, setSnapshot] = useState({ tasks: [], categories: [], meta: { total: 0 } });"}
+{"T": "  const [status, setStatus] = useState('loading');"}
+{"T": "  const [error, setError] = useState(null);"}
+{"T": "  const [mutationError, setMutationError] = useState(null);"}
+{"T": "  const [pending, setPending] = useState(false);"}
+{"T": "  const [revision, setRevision] = useState(0);"}
+{"T": "  // Служебные ссылки: не вызывают рендер, но меняются синхронно."}
+{"T": "  const mountedRef = useRef(false);"}
+{"T": "  const mutationRef = useRef(null);"}
+{"T": "  // Значения полей извлекаются до эффекта: зависимостью служит строка, а не объект filters."}
+{"T": "  const { q = '', completed = '', priority = '', categoryId = '' } = filters ?? {};"}
+{"T": "  useEffect(() => {"}
+{"T": "    mountedRef.current = true;"}
+{"T": "    return () => {"}
+{"B": "**Эффект загрузки (строки 24–51).** Зависимости — api, значения четырёх фильтров и номер обновления revision; tasks и snapshot не входят в зависимости, иначе результат запроса запускал бы следующий запрос."}
+{"T": "      // Размонтирование отменяет текущую мутацию и освобождает блокировку."}
+{"T": "      mutationRef.current?.abort();"}
+{"T": "      mutationRef.current = null;"}
+{"T": "    };"}
+{"T": "  }, []);"}
+{"T": "  useEffect(() => {"}
+{"T": "    let active = true;"}
+{"T": "    const controller = new AbortController();"}
+{"T": "    async function load() {"}
+{"T": "      setStatus('loading');"}
+{"T": "      setError(null);"}
+{"T": "      try {"}
+{"T": "        const next = await api.loadInitialData({ q, completed, priority, categoryId }, { signal: controller.signal });"}
+{"T": "        if (!active) return; // запоздавший успех не заменяет свежие данные"}
+{"T": "        setSnapshot(next);"}
+{"T": "        setStatus('ready');"}
+{"T": "      } catch (caught) {"}
+{"T": "        if (!active) return; // запоздавшая ошибка не портит актуальный результат"}
+{"T": "        setError(caught);"}
+{"T": "        setStatus('error'); // последний успешный снимок сохраняется"}
+{"T": "      }"}
+{"T": "    }"}
+{"T": "    void load();"}
+{"T": "    return () => {"}
+{"T": "      active = false;"}
+{"T": "      controller.abort();"}
+{"T": "    };"}
+{"T": "  }, [api, q, completed, priority, categoryId, revision]);"}
+{"T": "  const refresh = useCallback(() => {"}
+{"T": "    setRevision(previous => previous + 1);"}
+{"T": "  }, []);"}
+{"T": "У каждого запуска эффекта собственные признак актуальности active и AbortController. Защита применяется к обеим ветвям: отмена или запоздавший результат не меняют состояние."}
+{"T": "Временный отладочный лог для задания 2 (в строках 20–22), по которому снимается скриншот:"}
+{"T": "  useEffect(() => {"}
+{"T": "    mountedRef.current = true;"}
+{"T": "    return () => {"}
+{"HT": "practice-08/src/hooks/useTaskData.js — операции изменения"}
+{"B": "**Общая функция mutate (строки 62–82).** Блокировка выставляется ссылкой useRef до первого await, поэтому два синхронных вызова создают только один запрос."}
+{"T": "  const mutate = useCallback(async operation => {"}
+{"T": "    // Проверка монтирования и блокировки: ссылка выставляется до первого await."}
+{"T": "    if (!mountedRef.current || mutationRef.current) return false;"}
+{"T": "    const controller = new AbortController();"}
+{"T": "    mutationRef.current = controller;"}
+{"T": "    setPending(true);"}
+{"T": "    setMutationError(null);"}
+{"T": "    try {"}
+{"T": "      await operation(controller.signal);"}
+{"T": "      if (!mountedRef.current || controller.signal.aborted) return false;"}
+{"T": "      setRevision(previous => previous + 1); // новый GET выполнится с актуальными фильтрами"}
+{"T": "      return true;"}
+{"T": "    } catch (caught) {"}
+{"T": "      if (mountedRef.current && !controller.signal.aborted) setMutationError(caught);"}
+{"T": "      return false;"}
+{"T": "    } finally {"}
+{"T": "      // Освобождается только контроллер своей операции."}
+{"T": "      if (mutationRef.current === controller) mutationRef.current = null;"}
+{"T": "      if (mountedRef.current) setPending(false);"}
+{"T": "    }"}
+{"T": "  }, []);"}
+{"T": "  const saveTask = useCallback("}
+{"T": "    (id, value) =>"}
+{"T": "      mutate(signal =>"}
+{"T": "          ? api.createTask(value, { signal })"}
+{"T": "          : api.updateTask(id, value, { signal }),"}
+{"T": "      ),"}
+{"T": "    [api, mutate],"}
+{"T": "  );"}
+{"T": "  const toggleTask = useCallback("}
+{"T": "    task => mutate(signal => api.setTaskCompleted(task.id, !task.completed, { signal })),"}
+{"T": "    [api, mutate],"}
+{"T": "  );"}
+{"T": "  const deleteTask = useCallback(id => mutate(signal => api.deleteTask(id, { signal })), [api, mutate]);"}
+{"T": "  const resetData = useCallback(() => mutate(signal => api.resetDemoData({ signal })), [api, mutate]);"}
+{"T": "  return { snapshot, status, error, mutationError, pending, refresh, saveTask, toggleTask, deleteTask, resetData };"}
+{"T": "}"}
+{"C": "Листинг 2. Кастомный хук useTaskData: загрузка, отмена и операции API"}

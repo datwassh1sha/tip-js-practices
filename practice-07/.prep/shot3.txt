@@ -1,0 +1,54 @@
+{"T": "Запрос выполнен к запущенному серверу ПР9 (node src/server.js, порт 5505). GET /api/tasks?completed=true вернул 200 OK, Content-Type: application/json; charset=utf-8, Cache-Control: no-store. В теле пять выполненных задач (id 1, 10, 16, 25, 31), meta.total = 5 и нормализованный фильтр completed: true."}
+{"IMG": "practice-09/screenshots/kr3-pr9-get-completed-200.png"}
+{"C": "Скриншот 3. Ответ GET /api/tasks?completed=true: статус 200 и отфильтрованный JSON"}
+{"T": "Полный текст полученного ответа (JSON с сервера, отформатирован для читаемости):"}
+{"T": "{"}
+{"T": "  \"data\": ["}
+{"T": "    {"}
+{"T": "      \"id\": 1,"}
+{"T": "      \"title\": \"Изучить функции\","}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": \"medium\","}
+{"T": "      \"categoryId\": 1"}
+{"T": "    },"}
+{"T": "    {"}
+{"T": "      \"id\": 10,"}
+{"T": "      \"title\": \"Оформить README\","}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": \"medium\","}
+{"T": "      \"categoryId\": 3"}
+{"T": "    },"}
+{"T": "    {"}
+{"T": "      \"id\": 16,"}
+{"T": "      \"title\": \"Проверить учебный API\","}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": \"high\","}
+{"T": "      \"categoryId\": 2"}
+{"T": "    },"}
+{"T": "    {"}
+{"T": "      \"id\": 25,"}
+{"T": "      \"title\": \"Исправить обработку ошибок\","}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": \"high\","}
+{"T": "      \"categoryId\": 2"}
+{"T": "    },"}
+{"T": "    {"}
+{"T": "      \"id\": 31,"}
+{"T": "      \"title\": \"Сверить отчёт\","}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": \"low\","}
+{"T": "      \"categoryId\": 3"}
+{"T": "    }"}
+{"T": "  ],"}
+{"T": "  \"meta\": {"}
+{"T": "    \"total\": 5,"}
+{"T": "    \"filters\": {"}
+{"T": "      \"completed\": true,"}
+{"T": "      \"priority\": null,"}
+{"T": "      \"categoryId\": null,"}
+{"T": "      \"q\": \"\""}
+{"T": "    }"}
+{"T": "  }"}
+{"T": "}"}
+{"C": "Тело ответа GET /api/tasks?completed=true"}
+{"T": "Тот же маршрут корректно отказывает при неверных параметрах: ?completed=0, ?q=a&q=b, ?sort=id и ?categoryId=01 возвращают 400 с кодом INVALID_QUERY, а GET /api/tasks/2 — 404 TASK_NOT_FOUND."}
