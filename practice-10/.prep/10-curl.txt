@@ -1,0 +1,59 @@
+PS> curl.exe -i -X POST http://127.0.0.1:5505/api/tasks -H "Content-Type: application/json" --data-binary "@task.json"
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, POST, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Access-Control-Expose-Headers: Location
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Location: /api/tasks/35
+Content-Type: application/json; charset=utf-8
+Content-Length: 111
+Date: Wed, 16 Dec 2026 00:36:33 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"data":{"id":35,"title":"Проверить сервер","completed":false,"priority":"high","categoryId":2}}
+PS> curl.exe -i -X PATCH http://127.0.0.1:5505/api/tasks/35 -H "Content-Type: application/json" --data-binary "@patch.json"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, POST, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Access-Control-Expose-Headers: Location
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 110
+Date: Wed, 16 Dec 2026 00:36:33 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"data":{"id":35,"title":"Проверить сервер","completed":true,"priority":"high","categoryId":2}}
+PS> curl.exe -i -X DELETE http://127.0.0.1:5505/api/tasks/35
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, POST, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Access-Control-Expose-Headers: Location
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Date: Wed, 16 Dec 2026 00:36:33 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+PS> curl.exe -s -i http://127.0.0.1:5505/api/tasks/35
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, HEAD, POST, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Accept, Content-Type
+Access-Control-Expose-Headers: Location
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Content-Length: 101
+Date: Wed, 16 Dec 2026 00:36:33 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":{"code":"TASK_NOT_FOUND","message":"Задача не найдена.","details":{"id":35}}}
